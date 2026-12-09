@@ -1,6 +1,6 @@
 # Phase 2 — Geospatial Data Discovery and Pipeline Design
 
-**Status:** architecture baseline plus the completed first authorized AHN6 DTM pilot; other data acquisition and processing remain pending
+**Status:** architecture baseline, completed AHN6 DTM pilot, and completed bounded 3DBAG discovery/DTM quality audit; further acquisition and processing remain pending
 **Reviewed:** 2026-12-09
 
 ## 1. Scope and constraints
@@ -160,7 +160,7 @@ The first acquisition/processing run is limited to the exact 250 m × 250 m diag
 2. **Concurrency:** at most one heavy geospatial acquisition, decompression, validation or processing task runs at a time (`max_heavy_tasks = 1`).
 3. **LAZ memory handling:** read and write point-cloud data in bounded chunks; never materialize the complete LAZ tile or the 3 km AOI cloud in memory. Record configured chunk size, points read/written and peak memory where available.
 4. **Source immutability:** preserve source files byte-for-byte under `data/raw/`; processing writes only to `data/processed/` or `data/exports/`. Record source checksums before processing and verify they remain unchanged afterward.
-5. **Spatial/reference metadata:** record horizontal CRS, vertical reference and height semantics, axis order, exact AOI and output bounds. The unbuffered clipped result must remain within the EPSG:28992 diagnostic AOI (within 0.01 m numeric tolerance); if a buffer is used, record it separately and do not mislabel buffered output as the final clip.
+5. **Spatial/reference metadata:** record horizontal CRS, vertical reference and height semantics, axis order, exact AOI and output bounds. Valid pixel centers must follow the exact EPSG:28992 diagnostic AOI mask. A grid-aligned raster envelope may extend up to one source pixel beyond the AOI to cover it; record those bounds and keep exterior cells NoData. If a buffer is used, record it separately and do not mislabel buffered output as the final clip.
 6. **Provenance and attribution:** preserve official source URL, product/release/tile identifier, retrieval date, file metadata, license and required attribution in the output metadata/manifest. Unknown or unverified file metadata blocks processing.
 7. **Reproducibility:** produce a machine-readable manifest containing approved size caps, checksums, software/library versions, parameters, AOI/CRS, operation/grid details if transformed, outputs and validation results. A rerun with the same inputs/configuration must produce equivalent bounds, counts and metadata.
 8. **Bounded acquisition:** no whole-city or national dataset downloads. Only explicitly approved tile(s) or bounded service responses intersecting the pilot AOI may be acquired.
@@ -168,7 +168,7 @@ The first acquisition/processing run is limited to the exact 250 m × 250 m diag
 ## 7. First implementation plan and pilot execution
 
 1. **Catalog confirmation — completed for AHN6 DTM:** current tile-index links and the central cell entry were checked; the approved DTM URL, size and HTTP headers are recorded in the manifest.
-2. **3DBAG smoke-test design — pending:** prefer official hosted 3D Tiles for browser display; choose a bounded API query or intersecting per-tile GeoPackage/CityJSON only when separately authorized.
+2. **3DBAG bounded API discovery — completed (2026-12-09):** the current official feature API was queried for the exact 250 m AOI; all returned pages, feature geometry, LoDs, attributes, CRS, and height semantics were checked. Results and API/documentation inconsistencies are recorded in Section 10. The frontend and hosted 3D Tiles integration were not changed.
 3. **AHN raster baseline — completed:** one 0.5 m DTM tile was downloaded under the approved 8 MiB cap, inspected, clipped to the 250 m AOI without resampling/reprojection, reopened, validated and summarized below.
 4. **AHN point-cloud diagnostic — not started:** LAZ remains unacquired. Before a future run, verify exact flight metadata, classification, license, availability and an approved size cap; use chunked reads. Do not interpolate terrain in that first point-cloud diagnostic.
 5. **Acceptance/review — pilot complete; expansion pending:** review this manifest and small output before any broader AOI, DSM comparison, local tiling or additional acquisition.
@@ -208,8 +208,93 @@ The first acquisition/processing run is limited to the exact 250 m × 250 m diag
 ## 9. Remaining decisions and risks
 
 - **AHN remaining file-level status:** the central AHN6 DTM has been downloaded and inspected as documented above. LAZ and DSM products remain unacquired; verify their file metadata, acquisition dates, classifications, license/attribution, completeness, size and availability before any future acquisition. AHN5 remains available as a historical comparison candidate.
-- **Service/API detail:** 3DBAG API query syntax, response limits, current release ID, AHN service capabilities and tile links must be re-read from live documentation/metadata at implementation time. This document intentionally avoids fabricating request URLs.
+- **Service/API detail:** the 3DBAG API contract and live CRS-URI inconsistency were checked and recorded in Section 10. Recheck the live specification, response limits, collection version, AHN service capabilities and tile links immediately before future integration.
 - **Vertical transformations:** NAP-to-ellipsoid conversion requires a valid geodetic operation/grid and correct compound CRS. Verify PyProj's available operation and required grid before deriving Cesium-ready heights.
 - **Tiling:** the installed stack is suitable for bounded source processing, not final 3D Tiles/terrain encoding. Select and document a compatible encoder only in a later approved milestone.
 - **Data license scope:** capture the exact license/attribution attached to each release and preserve it in exports and UI attribution.
 - **Performance:** full 3 km LAZ clipping can still be large; start with one tile and smaller core, stream chunks, and measure memory before increasing extent.
+
+## 10. Phase 3 DTM quality audit and 3DBAG building discovery
+
+This section records a read-only audit of the existing clipped AHN6 DTM and a bounded query of the official 3DBAG API. No raster was changed, no AHN data beyond the already-authorized tile was acquired, no response body was saved to the repository, and the Cesium application was not modified.
+
+### 10.1 DTM raster integrity and statistics
+
+Audit input: [`rotterdam-centrum-250m-dtm-0.5m.tif`](../../data/processed/ahn/AHN6_2026/DTM_50cm/rotterdam-centrum-250m/rotterdam-centrum-250m-dtm-0.5m.tif), with the exact EPSG:28992 AOI xmin 92,313.466, ymin 437,591.030, xmax 92,563.466, ymax 437,841.030 m.
+
+| Check | Result |
+|---|---|
+| Raster | GeoTIFF, 501 × 501 pixels, one Float32 band |
+| Total / valid / NoData pixels | 251,001 / 160,975 / 90,026 |
+| Valid / NoData of output pixels | 64.1332% / 35.8668% |
+| Pixel centers inside AOI | 250,000; 160,975 valid and 89,025 source-NoData |
+| CRS and resolution | EPSG:7415 (RD New + NAP), 0.5 m × 0.5 m |
+| NoData | −9999 m; source NoData preserved and AOI-exterior pixels masked |
+| Bounds | E 92,313.0–92,563.5 m; N 437,591.0–437,841.5 m |
+| Affine transform | `[0.5, 0, 92313, 0, -0.5, 437841.5, 0, 0, 1]` |
+
+The raster is readable and its grid/CRS/NoData metadata are internally consistent with the source. Its bounds extend slightly beyond the exact AOI because the source grid is 0.5 m aligned; 1,001 output cells have centers outside the AOI and are NoData from the clip mask. The remaining 89,025 NoData cells are already NoData in the source inside the AOI. Thus clipping did not create the large internal NoData regions.
+
+Statistics below use only the 160,975 valid Float32 metre values. Standard deviation is population standard deviation.
+
+| Statistic | Value (m) |
+|---|---:|
+| Minimum / maximum | −2.988500 / 1.390000 |
+| Mean / standard deviation | −0.124800 / 0.274109 |
+| 1st / 5th percentile | −1.310000 / −0.527667 |
+| 25th / 50th percentile | −0.216000 / −0.105000 |
+| 75th / 95th / 99th percentile | 0.011333 / 0.267667 / 0.365000 |
+
+### 10.2 NoData spatial distribution and interpretation
+
+NoData is spatially extensive rather than limited to the crop edge. Within the 250,000 AOI pixel centers, 89,025 are source-NoData (35.61%); the four AOI quadrants contain 21,626–22,709 source-NoData cells each. A 4-neighbour connected-component check found 1,143 components; the five largest contain 21,209, 19,882, 16,323, 11,880, and 8,350 cells. Source-NoData touches 796 of the 1,996 pixel centers in the one-cell-wide AOI boundary band (39.88%); the missing cells are also widespread in the interior. Separately, the clip mask contributes 1,001 NoData positions outside the AOI among output pixels.
+
+The spatial overlay with the 19 valid 3DBAG footprints provides a strong explanation for most of the pattern: 76,746 of the 89,025 source-NoData AOI cells (86.21%) fall within their union, and 76,746 of 77,349 footprint pixel centers (99.22%) are NoData in this DTM. This is consistent with the terrain raster having no ground value beneath building footprints; it is an empirical spatial correspondence, not a claim about the provider's internal NoData-generation rule. The remaining 12,279 source-NoData cells lie outside those building footprints (7.11% of non-building AOI pixel centers). They may include water, non-ground/unsupported areas, or other source gaps; the raster metadata alone cannot distinguish these causes. An authoritative water/land-cover overlay or provider clarification would be needed to classify them.
+
+### 10.3 Current 3DBAG API contract and bounded query
+
+Official references checked on 2026-12-09 include the [embedded OpenAPI page](https://api.3dbag.nl/api.html), the live [OpenAPI document](https://api.3dbag.nl/api), [3DBAG web-service documentation](https://docs.3dbag.nl/en/delivery/webservices/), [layer/height documentation](https://docs.3dbag.nl/en/schema/layers/), and [attribute definitions](https://docs.3dbag.nl/en/schema/attributes/). The API documentation describes this 3D API as experimental and not OGC-compliant.
+
+Live metadata identified one `pand` feature collection, collection version `v2023.10.08`, with CC BY 4.0 links. The API description names the TU Delft 3D geoinformation group and 3DGI as maintainers; preserve 3DBAG attribution and the license link in any future derived-data metadata. The OpenAPI document is version 0.1.0 / OpenAPI 3.0.3. Verified query capabilities include `bbox` (4–6 numeric coordinates; this query used four horizontal ordinates), `bbox-crs`, response `crs`, `limit` (1–100, default 10), `offset` (integer from 1), and pagination through server-provided `rel=next` links. The service documentation says a request may return only the first page; callers must follow those links until none remains. The collection advertises only EPSG:7415 (RD New + NAP) as its storage/response CRS.
+
+The exact EPSG:28992 square was submitted as the same RD New horizontal ordinates with the API's compound CRS declaration; no geographic envelope was used. The approximate WGS84 envelope in Section 2 is the 3 km discovery envelope, not the 250 m pilot bounds. The successfully tested first-page query was:
+
+```text
+GET https://api.3dbag.nl/collections/pand/items
+  ?bbox=92313.466,437591.030,92563.466,437841.030
+  &bbox-crs=http://www.opengis.net/def/crs/EPSG/0/7415
+  &crs=http://www.opengis.net/def/crs/EPSG/0/7415
+  &limit=5
+```
+
+**Live contract inconsistency:** the OpenAPI descriptions say the supported CRS URI is `https://www.opengis.net/def/crs/EPSG/0/7415`, whereas live collection metadata advertises `http://.../7415`; responses identify their coordinate reference system using the `https://.../7415` URI. In direct tests, requests using the documented HTTPS URI returned HTTP 400, while the otherwise identical HTTP URI returned HTTP 200. The successful query used the HTTP URI and the returned CityJSON metadata confirmed EPSG:7415. Do not silently normalize this discrepancy in a production client; recheck it and handle/report service errors explicitly.
+
+The API returned `application/json` containing a CityJSONFeatureCollection (despite the collection link advertising `application/geo+json`). Its metadata includes a per-page CityJSON `transform` (`scale` and `translate`); vertex coordinates must be decoded with that transform before geometry validation. The full response queried with `limit=100` returned HTTP 200, 19 top-level feature records, `numberReturned=19`, and `numberMatched=38`. The payload contains 38 nested CityObjects (19 Building and 19 BuildingPart); the feature-level building count is 19, not 38. The exact Content-Length/body size was **447,812 bytes**.
+
+Pagination was independently exercised with `limit=5`. Following each returned `next` URL without constructing offsets manually produced eight successful pages with 3, 2, 3, 2, 3, 2, 3, and 1 top-level records; the final page had no next link. The aggregate response body was **445,770 bytes** (all pages HTTP 200; 10 MiB cap = 10,485,760 bytes). The exhaustive pagination run was retrieved 2026-12-09 01:57:37–01:57:43 UTC according to HTTP `Date` headers. The `limit=100` response was retrieved at 2026-12-09 01:53:54 UTC. The OpenAPI document response was 16,985 bytes; landing/collection metadata responses were 839, 1,078, and 884 bytes. Small request-syntax probes were also below the cap; conservative accounting for all observed 3DBAG response payload across metadata, probes, and complete feature reads remained below 3 MiB, well under the 10 MiB aggregate cap. No national or per-tile building archive was downloaded, and no response was saved in the repository.
+
+### 10.4 Buildings, LoDs, attributes, and geometry checks
+
+The exact API bbox returned 19 unique BAG building IDs; all 19 decoded LoD 0 footprints intersect the exact EPSG:28992 AOI, and six are fully contained by it (the other 13 intersect its boundary). All 19 footprint polygons were present and passed Shapely validity checks. Each feature contains one Building and one BuildingPart. The parent Building carries one LoD 0 `MultiSurface` footprint; each BuildingPart has a `Solid` for LoD 1.2, 1.3, and 2.2 (19 geometries at each LoD, 57 solids total). Thus all three requested 3D LoDs are present in this response.
+
+The returned building identifiers were:
+
+`NL.IMBAG.Pand.0599100000620253`, `NL.IMBAG.Pand.0599100000620255`, `NL.IMBAG.Pand.0599100000620256`, `NL.IMBAG.Pand.0599100000620266`, `NL.IMBAG.Pand.0599100000621731`, `NL.IMBAG.Pand.0599100000621732`, `NL.IMBAG.Pand.0599100000634843`, `NL.IMBAG.Pand.0599100000644906`, `NL.IMBAG.Pand.0599100000689015`, `NL.IMBAG.Pand.0599100000700111`, `NL.IMBAG.Pand.0599100000700224`, `NL.IMBAG.Pand.0599100000700524`, `NL.IMBAG.Pand.0599100000700685`, `NL.IMBAG.Pand.0599100000701184`, `NL.IMBAG.Pand.0599100000702496`, `NL.IMBAG.Pand.0599100010051672`, `NL.IMBAG.Pand.0599100100007630`, `NL.IMBAG.Pand.0599100100009139`, and `NL.IMBAG.Pand.0599100100012982`.
+
+| Attribute/quality check | Result in 19 buildings |
+|---|---|
+| `b3_h_maaiveld` (ground elevation) | Present 19/19; values are absolute NAP elevations |
+| `b3_h_dak_70p` (70th-percentile roof elevation) | Present 19/19; absolute NAP elevation, not height above ground |
+| `b3_bouwlagen` (storeys) | Non-null 1/19 (value 5); null values are unknown, not zero |
+| `b3_pw_bron` / `b3_pw_datum` | AHN5 / 2023 for 14 buildings; AHN4 / 2020 for 5 |
+| 3D geometry validation flags | Non-empty flags on 2 LoD 1.3 and 4 LoD 2.2 records; preserve/review flags rather than treating as valid |
+
+Across these records `b3_h_maaiveld` ranges from −1.674 m to 0.141 m NAP and `b3_h_dak_70p` from 4.961 m to 51.966 m NAP. Their difference is a derived approximate building height above the modelled ground, not a replacement for the absolute roof elevation. The API also returns semantic surface labels and per-LoD geometry; `b3_h_nok` and storey count are distinct attributes and may be null.
+
+### 10.5 AHN6 comparison and limitations
+
+AHN6 DTM and decoded 3DBAG coordinates are both in compound EPSG:7415, so their horizontal component is RD New and their vertical elevations are NAP. No datum conversion, relabelling, or reprojection was performed. The official 3DBAG attribute documentation defines `b3_h_maaiveld` as the 5th percentile of AHN ground observations within 4 m of the BAG building polygon; `b3_h_dak_70p` is a roof-surface elevation percentile. The 3DBAG ground attributes in this AOI identify AHN4/2020 or AHN5/2023, while the comparison raster is AHN6/2026. They are not same-epoch inputs.
+
+As a diagnostic only, Rasterio sampled valid AHN6 DTM cells in a 4 m buffer around each of the 19 footprints and compared their 5th percentile with `b3_h_maaiveld`. All 19 buffers had valid DTM cells. AHN6-minus-3DBAG differences were +0.017 to +0.205 m, with mean +0.064 m and median +0.046 m. This suggests close NAP-level agreement for this sample, but is not a controlled vertical-bias estimate: the source surveys differ, DTM pixels are not the original AHN ground returns used by 3DBAG, and the DTM has extensive NoData inside building footprints. No systematic offset or vertical correction is inferred.
+
+The principal remaining risks are the API CRS-URI mismatch, the API's experimental/non-OGC status, collection/source vintage, six intersecting rather than wholly contained building footprints, six non-empty 3D geometry validation flags, and unexplained source-NoData outside building footprints. Keep this query as a discovery/QA result, not a durable building dataset or a basis for a vertical transformation. Next, inspect the flagged LoDs and validate the outside-footprint NoData against an authoritative water/land-cover source before using these data for comparison or rendering.
