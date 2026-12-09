@@ -1,0 +1,323 @@
+{
+  "dataset": "Actueel Hoogtebestand Nederland (AHN)",
+  "product": "Digital Terrain Model (DTM), nominal 0.5 m",
+  "ahn_version": "AHN6_2026",
+  "tile_id": "92000_437000",
+  "source": {
+    "filename": "AHN6_2026_M_92000_437000.TIF",
+    "url": "https://fsn1.your-objectstorage.com/hwh-ahn/AHN6/02a_DTM_50cm/AHN6_2026_M_92000_437000.TIF",
+    "download_started_utc": "2026-12-09T01:32:26Z",
+    "download_completed_utc": "2026-12-09T01:32:29Z",
+    "actual_bytes": 6076425,
+    "sha256": "1e098b19003fc6d2fea0f968e363d59678282e4bfe91d24ce54723e5e5616453",
+    "http_head_status": 200,
+    "http_get_status": 200,
+    "content_length": 6076425,
+    "content_type": "image/tiff",
+    "etag": "\"5b53cc3a88bfeae89cdf76166c364489\"",
+    "last_modified": "Fri, 09 Oct 2026 14:07:49 GMT",
+    "last_modified_is_acquisition_date": false,
+    "expected_known_size_bytes": 6076425,
+    "expected_size_match": true
+  },
+  "acquisition": {
+    "period": "Unverified at tile level; filename is labelled AHN6_2026.",
+    "note": "HTTP Last-Modified is storage metadata, not LiDAR acquisition date."
+  },
+  "aoi": {
+    "crs": "EPSG:28992",
+    "bounds": {
+      "xmin": 92313.466,
+      "ymin": 437591.03,
+      "xmax": 92563.466,
+      "ymax": 437841.03
+    },
+    "center": {
+      "easting": 92438.466,
+      "northing": 437716.03
+    },
+    "width_m": 250,
+    "height_m": 250,
+    "contained_by_tile": {
+      "tile_id": "92000_437000",
+      "bounds_epsg28992": [
+        92000.0,
+        437000.0,
+        93000.0,
+        438000.0
+      ]
+    }
+  },
+  "reference_systems": {
+    "horizontal": {
+      "expected": "EPSG:28992 (Amersfoort / RD New)",
+      "observed_source_crs": "EPSG:7415",
+      "source_crs_epsg": 7415,
+      "verification": "Rasterio inspection; no CRS assignment or reprojection performed."
+    },
+    "vertical": {
+      "expected": "NAP height (EPSG:5709); compound RD New + NAP is EPSG:7415",
+      "verification": "AHN official Dataroom product-level documentation states AHN products use RD New + NAP. Raster-specific vertical CRS/tags are reported in the raster metadata; no vertical transformation was performed.",
+      "documentation_url": "https://www.ahn.nl/dataroom"
+    }
+  },
+  "license_and_attribution": {
+    "license": "CC BY 4.0 per official AHN6 notice",
+    "license_url": "https://www.ahn.nl/eerste-deel-ahn-6-beschikbaar",
+    "attribution": "AHN",
+    "verification_scope": "AHN6 dataset-level notice; retain source credit; tile-specific terms should be rechecked before redistribution."
+  },
+  "source_raster": {
+    "driver": "GTiff",
+    "width": 2000,
+    "height": 2000,
+    "band_count": 1,
+    "data_types": [
+      "float32"
+    ],
+    "crs": "EPSG:7415",
+    "crs_epsg": 7415,
+    "bounds": [
+      92000.0,
+      437000.0,
+      93000.0,
+      438000.0
+    ],
+    "transform": [
+      0.5,
+      0.0,
+      92000.0,
+      0.0,
+      -0.5,
+      438000.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution_m": [
+      0.5,
+      0.5
+    ],
+    "nodata": -9999.0,
+    "compression": "DEFLATE",
+    "tiled": true,
+    "block_shapes": [
+      [
+        256,
+        256
+      ]
+    ],
+    "dataset_tags": {
+      "AREA_OR_POINT": "Area"
+    },
+    "band_1_tags": {},
+    "band_1_description": null,
+    "band_1_unit": "metre",
+    "band_1_scale": 1.0,
+    "band_1_offset": 0.0,
+    "vertical_reference": {
+      "value": "NAP (EPSG:5709)",
+      "verification": "AHN Dataroom states AHN products use RD New + NAP (EPSG:7415; NAP EPSG:5709). Raster vertical CRS/tags are recorded above; no vertical transformation was performed.",
+      "source": "https://www.ahn.nl/dataroom"
+    }
+  },
+  "output_raster": {
+    "driver": "GTiff",
+    "width": 501,
+    "height": 501,
+    "band_count": 1,
+    "data_types": [
+      "float32"
+    ],
+    "crs": "EPSG:7415",
+    "crs_epsg": 7415,
+    "bounds": [
+      92313.0,
+      437591.0,
+      92563.5,
+      437841.5
+    ],
+    "transform": [
+      0.5,
+      0.0,
+      92313.0,
+      0.0,
+      -0.5,
+      437841.5,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution_m": [
+      0.5,
+      0.5
+    ],
+    "nodata": -9999.0,
+    "compression": "DEFLATE",
+    "tiled": true,
+    "block_shapes": [
+      [
+        256,
+        256
+      ]
+    ],
+    "dataset_tags": {
+      "AREA_OR_POINT": "Area"
+    },
+    "band_1_tags": {},
+    "band_1_description": null,
+    "band_1_unit": "metre",
+    "band_1_scale": 1.0,
+    "band_1_offset": 0.0,
+    "vertical_reference": {
+      "value": "NAP (EPSG:5709)",
+      "verification": "AHN Dataroom states AHN products use RD New + NAP (EPSG:7415; NAP EPSG:5709). Raster vertical CRS/tags are recorded above; no vertical transformation was performed.",
+      "source": "https://www.ahn.nl/dataroom"
+    }
+  },
+  "processing": {
+    "method": "Rasterio geometry mask with crop=True; source grid retained; no resampling or CRS transformation.",
+    "all_touched": false,
+    "nodata_behavior": "Source NoData preserved; AOI-exterior pixels masked as NoData.",
+    "source_immutable": true,
+    "maximum_approved_download_bytes": 8388608
+  },
+  "validation": {
+    "source": {
+      "driver": "GTiff",
+      "width": 2000,
+      "height": 2000,
+      "band_count": 1,
+      "data_types": [
+        "float32"
+      ],
+      "crs": "EPSG:7415",
+      "crs_epsg": 7415,
+      "bounds": [
+        92000.0,
+        437000.0,
+        93000.0,
+        438000.0
+      ],
+      "transform": [
+        0.5,
+        0.0,
+        92000.0,
+        0.0,
+        -0.5,
+        438000.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution_m": [
+        0.5,
+        0.5
+      ],
+      "nodata": -9999.0,
+      "compression": "DEFLATE",
+      "tiled": true,
+      "block_shapes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "dataset_tags": {
+        "AREA_OR_POINT": "Area"
+      },
+      "band_1_tags": {},
+      "band_1_description": null,
+      "band_1_unit": "metre",
+      "band_1_scale": 1.0,
+      "band_1_offset": 0.0,
+      "vertical_reference": {
+        "value": "NAP (EPSG:5709)",
+        "verification": "AHN Dataroom states AHN products use RD New + NAP (EPSG:7415; NAP EPSG:5709). Raster vertical CRS/tags are recorded above; no vertical transformation was performed.",
+        "source": "https://www.ahn.nl/dataroom"
+      }
+    },
+    "output": {
+      "driver": "GTiff",
+      "width": 501,
+      "height": 501,
+      "band_count": 1,
+      "data_types": [
+        "float32"
+      ],
+      "crs": "EPSG:7415",
+      "crs_epsg": 7415,
+      "bounds": [
+        92313.0,
+        437591.0,
+        92563.5,
+        437841.5
+      ],
+      "transform": [
+        0.5,
+        0.0,
+        92313.0,
+        0.0,
+        -0.5,
+        437841.5,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution_m": [
+        0.5,
+        0.5
+      ],
+      "nodata": -9999.0,
+      "compression": "DEFLATE",
+      "tiled": true,
+      "block_shapes": [
+        [
+          256,
+          256
+        ]
+      ],
+      "dataset_tags": {
+        "AREA_OR_POINT": "Area"
+      },
+      "band_1_tags": {},
+      "band_1_description": null,
+      "band_1_unit": "metre",
+      "band_1_scale": 1.0,
+      "band_1_offset": 0.0,
+      "vertical_reference": {
+        "value": "NAP (EPSG:5709)",
+        "verification": "AHN Dataroom states AHN products use RD New + NAP (EPSG:7415; NAP EPSG:5709). Raster vertical CRS/tags are recorded above; no vertical transformation was performed.",
+        "source": "https://www.ahn.nl/dataroom"
+      }
+    },
+    "statistics": {
+      "valid_pixel_count": 160975,
+      "nodata_or_invalid_pixel_count": 90026,
+      "minimum": -2.9885001182556152,
+      "maximum": 1.3899999856948853,
+      "mean": -0.12479978772120558,
+      "standard_deviation_population": 0.2741087283945742
+    },
+    "output_bytes": 430450,
+    "source_bytes": 6076425,
+    "output_sha256": "ccdb3674a44adec93060a6e7f92a556bb9d473efc86c093e2704291fc2ba98e2",
+    "output_smaller_than_source": true,
+    "bounds_cover_aoi": true,
+    "crs_unchanged": true,
+    "resolution_unchanged": true,
+    "source_nodata_preserved": true
+  },
+  "software": {
+    "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1"
+  },
+  "limitations": [
+    "HTTP Last-Modified is not an acquisition date.",
+    "Tile-level flight date is not reported by the index entry and was not inferred.",
+    "NAP vertical reference is supported by official AHN product documentation; no NAP-to-ellipsoid conversion was performed."
+  ]
+}

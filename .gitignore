@@ -1,0 +1,53 @@
+﻿# JavaScript dependencies and build output
+node_modules/
+dist/
+build/
+
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.part
+*.tmp
+
+# Large raw geospatial data (keep small metadata/sample files trackable)
+data/raw/**/*.las
+data/raw/**/*.laz
+data/raw/**/*.copc.laz
+data/raw/**/*.tif
+data/raw/**/*.tiff
+data/raw/**/*.vrt
+data/raw/**/*.img
+data/raw/**/*.jp2
+data/raw/**/*.dem
+data/raw/**/*.pbf
+data/raw/**/*.gpkg
+data/raw/**/*.shp
+data/raw/**/*.shx
+data/raw/**/*.dbf
+data/raw/**/*.prj
+data/raw/**/*.cpg
+
+# Generated 3D Tiles and processing outputs
+data/exports/tilesets/
+*.b3dm
+*.i3dm
+*.pnts
+*.cmpt
+*.subtree
+data/processed/
+
+# Blender backups and temporary files
+*.blend1
+*.blend2
+*.blend@
+*.blend.tmp
+*.blend1.tmp
+*.blend2.tmp
+
+# Local secrets and environment-specific configuration
+.env
+.env.*
+!.env.example
